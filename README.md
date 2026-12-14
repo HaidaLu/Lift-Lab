@@ -1,67 +1,54 @@
-# LiftLab · 私人举重技术复盘
+# LiftLab · Private weightlifting video review
 
-LiftLab 为 CrossFit 和 Olympic Weightlifting 训练者提供单次试举复盘。选择动作、重量和拍摄方向后，浏览器在本地估算人体姿态、标记关键时刻并生成中文或英文点评。分析不需要 API Key。产品目标是回答三个问题：这次动作哪里做得好、最先出现什么值得检查的变化、下一次怎样验证。
+LiftLab helps CrossFit and Olympic weightlifting athletes review one attempt at a time. Choose the movement, weight and camera angle, then open a clip. Your browser estimates body position and marks key moments so you can see what went well, where the lift first changed and what to check on your next attempt.
 
-## 在 Mac 上启动
+**English is the default.** Choose **中文** in the top-right menu for Simplified Chinese. LiftLab remembers your choice in this browser. Switching languages keeps your movement, video and playback position. Exported captions follow the selected language. Movement names stay in English.
 
-推荐 Node.js 24 和 npm。无需数据库或 API 凭证。解压后可以直接在项目根目录运行。
+## Run locally
+
+Use Node.js 22.14 or newer (24 recommended), npm and a browser with WebGL 2. Analysis requires no API key or database.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-打开 [http://127.0.0.1:4173](http://127.0.0.1:4173)。不要双击 HTML，模型需要通过 HTTP 加载。使用支持 WebGL 2 的现代浏览器。建议上传全身入镜、拍摄稳定的单次动作，时长 3–20 秒。如 MOV 解码失败，可转换为 H.264 MP4。
+Open [LiftLab on localhost](http://127.0.0.1:4173). The pose model needs HTTP, so opening the HTML file directly will fail. For best results, use a steady 3–20 second clip showing your full body throughout one attempt. If a MOV file fails to decode, try H.264 MP4.
 
-### 导入已创建的 Git 仓库
+## Review a lift
 
-将压缩包解压在 ~/Downloads，保留 lift-lab 文件夹。在目标 Git 仓库根目录执行以下命令。如果仓库不在这个路径，请替换第一行。
+- **Choose a movement.** The library covers 43 movements across seven rule groups, including the snatch, clean, jerk, thruster, cluster, squat and deadlift.
+- **Inspect the evidence.** Use the skeleton overlay, slow motion, key moments, automatic pauses and steps of about 1/30 second. LiftLab estimates poses about eight times per second, up to 210 samples. The nearest sample time can differ from the playback time.
+- **Check a missed snatch.** For barbell snatches, LiftLab compares shoulder, hip and wrist movement during recovery without requiring a manual marker. If a deliberate release and a miss look similar, the result may be uncertain. You can override the result and mark the first loss of control.
+- **Plan the next attempt.** Review suggested drills, watch a demonstration or start another analysis from the movement library. Export a review as MP4 or WebM depending on browser support.
 
-```bash
-cd ~/Vibe-coding/lift-lab
-node ~/Downloads/lift-lab/scripts/import.cjs
-git status --short
-```
+The home page example interpolates eight hand-authored poses. Real clips use MediaPipe. The model estimates body position in 2D and uses wrists as a proxy for the bar. It cannot establish the bar’s forward or backward path, diagnose an injury or confirm a strength deficit.
 
-脚本只复制缺少的文件，保留 .git 和现有内容。退出码 2 表示列出的文件需要手动比较和合并，尤其留意 README.md 和 .gitignore。脚本不安装依赖、不提交、不推送。合并完成后执行启动命令。若直接在解压目录工作，无需导入。
+Direct bar tracking, calibrated displacement and velocity, joint-angle charts, 3D views, synchronized comparisons, training trends, multi-attempt segmentation and specialized miss detection for other movements remain future work.
 
-## 需求基线
+## Privacy
 
-| 需求 | 当前行为与边界 |
+Videos stay on your device. LiftLab saves up to 50 reviews in the current browser for this site, including pose snapshots, weights and feedback. It does not save the original video or sync across devices or domains.
+
+Opening a demonstration loads YouTube’s privacy-enhanced player and sends a request to YouTube. Closing the dialog unloads the player. You can also open the original video on YouTube. Publishers retain rights to their videos. The repository contains only [video IDs](dist/config/videos.js).
+
+## Customize feedback
+
+Edit [coaching.js](dist/config/coaching.js) to change the bilingual snatch recovery templates. Refresh and analyze again to see changes. Saved reviews retain their previous results.
+
+| Field | What to write |
 | --- | --- |
-| 私人、本机、零 API Key | 本地 MediaPipe Pose + 规则。仅在当前浏览器保留最近 50 次分析、姿态快照、重量和备注性点评，不保存原视频。切换设备或域名不会同步。 |
-| 深色运动实验室界面 | 适配手机和电脑。右上角切换中文或 English。动作保留英文标准名。 |
-| 动作覆盖 | 43 个动作，包含 Snatch、Clean、Jerk、Thruster、Cluster、Squat、Deadlift 等。动作按 7 组共用规则，专项自动失杠回溯限杠铃抓举。 |
-| 可视化复盘 | 原片时间、骨架、慢放、关键帧跳转、约 1/30 秒步进、自动定格与视频导出。姿态估算约 8 次/秒，最多 210 个采样点。导出格式依浏览器选择 MP4 或 WebM。 |
-| 直击问题 | 先给判断、再给证据和可执行的复核方法。按当前阶段解释髋高，证据不足时明确说明。时间显示区分播放器和最近采样。 |
-| 失败试举 | 无需事先手标。检查蹲底起身时肩髋和腕的先后变化。允许手动覆盖结果、标记首次失控时间。在无法区分正常放杠和失杠时保留不确定性。 |
-| 练习与示范 | 按类别或疑似问题给出辅助练习。进入动作库点击动作才加载 YouTube 隐私增强模式播放器。可直接打开原视频，也可在弹窗带入动作开始分析。 |
-| 待开发 | 真实杠铃追踪、标定后位移和速度、关节角度曲线、3D 模型、双视频同步、跨训练趋势、多次连续试举分段、更多动作的专项失败分析。 |
+| `issue` | Lead with the most important concern. Qualify uncertain findings. |
+| `why` | Describe visible evidence. Keep `{hit}` for the first discrepancy and `{drop}` for the wrist drop. |
+| `cue` | Give one check and a useful camera angle. |
 
-模型基于二维图像。腕部是间接指标。不能据此诊断受伤、判断肌力不足或确定杠铃前后轨迹。首页示例由 8 个手工姿势插值得到，与上传后自动估算的流程不同。
+For example, “Film from the side and check whether the bar rises with your shoulders during the first half of the recovery.” Keep the Chinese translation consistent. Avoid attributing a miss to unverified weakness.
 
-## Spec-Driven Development
+[Rules](dist/config/rules.js) control the recovery window, pose intervals and normalized thresholds. Times are in seconds and coordinates are relative to frame dimensions. If the verdict is wrong, add a failing counterexample before adjusting thresholds.
 
-1. **写规格**。从 [模板](specs/TEMPLATE.md) 创建编号规格，先写用户问题、范围、输入和可验证的验收条件。当前基线见 [LL-005](specs/005-project.md)。
-2. **设计验证**。准备失败与成功反例、边界样本、对应的英文文案和隐私要求。例如 A2 以起身、支撑变化、腕回落的先后顺序验收。先补会失败的测试。
-3. **小步实现**。把纯判断、可调整文案和界面分开。新增动作要同时补充组别、示范 ID 和测试数量。不要让语言选择影响算法。
-4. **回归与评审**。运行下列命令，检查相关手机布局、录制字幕和旧历史记录。PR 写明规格编号、测试结果、限制和回退方法。发布时只托管 dist。静态部署可回退到上一个已验证提交。
+## Development
 
-## 修改截图中的点评
-
-[config/coaching.js](dist/config/coaching.js) 保存起身失杠的双语模板。它相当于本地可编辑的 prompt。无需调用大模型，修改后刷新并重新分析。历史记录保留旧结果。
-
-| 字段 | 用途 |
-| --- | --- |
-| issue | 先写最值得排查的问题，保留“疑似”等不确定性 |
-| why | 写画面证据。保留 {hit} 和 {drop}，分别代入异常和腕回落采样时间 |
-| cue | 只给一项优先检查，说明可从什么角度验证 |
-
-例如将中文 cue 改为“侧拍起身前半段，看肩膀升高时杠是否一起上升。”再同步调整英文 cue。不要把“腿力不足”写成已证实的原因。其他一般姿势文案位于 app.js，其他失杠分支位于 engine.js，英文对照位于 config/en.js。
-
-[config/rules.js](dist/config/rules.js) 控制起身回溯窗口、姿态间隔和归一化阈值。时间以秒为单位，坐标以画面尺寸为基准。先调文案再考虑改阈值；若判断错误，添加反例测试后再调整规则。
-
-## 测试与覆盖率
+Start with the [spec template](specs/TEMPLATE.md) and [current requirements](specs/005-project.md). Define inputs, privacy boundaries, success cases and counterexamples. Write regression tests first. Keep judgments independent of the language, wording and interface. When adding a movement, update its group, demo ID and expected test count.
 
 ```bash
 npm test
@@ -71,28 +58,41 @@ npm run test:e2e
 npm run check
 ```
 
-Node 24.24.0 本次实测，11 个单元测试通过。仅统计 dist/engine.js 的覆盖率：行 100%，分支 91.43%，函数 100%。这不代表全站覆盖率或识别准确率。
+The combined check runs unit and browser tests. Coverage measures only `dist/engine.js` and says nothing about pose accuracy.
 
-| 验收 | 回归范围 |
+| Requirement | Regression coverage |
 | --- | --- |
-| A1 | Chromium 390 px 宽度、中英切换、语言持久化、保留播放位置 |
-| A2 | 合成姿态复现约 6.65 / 7.15 / 7.27 秒，单腕出画、双语模板插值、改文案不改结果 |
-| A3 | 正常站稳放杠、采样缺失、手动成功、失败方向、正侧面差异、蹲底释放 |
-| A4 | 43 个动作按钮、唯一视频 ID、播放器地址、关闭卸载和带入分析。网络为模拟响应，不验证地区限制、视频下架或实际播放 |
-| A5 | 可选真实片段验证本机结果覆盖。源码包排除私人片段，历史上限和编码兼容性仍需手测 |
+| A1 | English default, saved language, switching during playback and 390 px mobile layout |
+| A2 | Synthetic recovery samples around 6.65, 7.15 and 7.27 seconds, one hidden wrist and bilingual template substitution |
+| A3 | Stable releases, missing samples, manual overrides, reported direction, camera angle and low releases |
+| A4 | All 43 demo dialogs, unique IDs, embed URLs, player removal and movement selection. YouTube responses are mocked. |
+| A5 | Optional local clip test for saved overrides. Check the history limit and codec compatibility manually. |
 
-可选回归使用本次约 11.93 秒的失败抓举片段。该文件不随代码分发。用自己的其他片段时，请同步更新断言。不要将个人视频放在 dist 或提交到仓库。
+The optional test expects a specific 11.93-second missed snatch clip, including a marker at 7.31 seconds. The private file is excluded. Adjust assertions for a different clip and keep personal videos outside `dist/` and Git.
 
 ```bash
 LIFTLAB_MISS_VIDEO="/absolute/path/IMG_5974.mp4" npm run test:e2e
 ```
 
-本地实际验证了该片段的自动提示、英文显示、7.31 秒定位、手动失杠记录和成功覆盖。CI 只运行合成数据与浏览器测试。iPhone 真机、不同编码器、真实第三方播放及姿态估算泛化仍须实测。
+Check physical iPhones, real video playback, export captions, older reviews and varied lifting footage manually. Include the spec ID, test results, limitations and rollback steps in pull requests.
 
-## 代码地图与外部依赖
+## Project files and deployment
 
-- dist/index.html 与 app.js 管理界面、解码、播放、通用规则和导出。dist 是直接维护的静态源目录，不要清空。
-- dist/engine.js 负责纯规则；review.js 管理时间线和手动复核。language.js 负责界面、历史与字幕英文化。
-- dist/library.js 和 [视频映射](dist/config/videos.js) 负责示范弹窗。替换下架视频只需更新对应 YouTube ID。第三方视频版权归发布者所有，仓库不包含下载的视频。用户打开示范后浏览器会向 YouTube 发送播放请求。
-- dist/vision_bundle.mjs 和 vision_wasm_internal.* 来自 @mediapipe/tasks-vision 0.10.22-rc.20250304。[Pose Landmarker Lite](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) 模型位于 pose.task。第三方许可见 dist/LICENSE.txt。
-- server.cjs 仅用于本机开发。tests/ 使用 Node 内建测试与 Playwright。格式化使用 npm run format。GitHub Actions 流程位于 .github/workflows/test.yml。
+**Keep `dist/` intact.** It contains the maintained static source. Deploy only this directory and roll back by redeploying a verified revision.
+
+- `dist/index.html` and `app.js` handle the interface, decoding, playback, general feedback and export.
+- `dist/engine.js` evaluates rules. `review.js` handles the timeline and manual review. `language.js` and [en.js](dist/config/en.js) localize the interface, history and captions.
+- `dist/library.js` manages demonstrations. Replace unavailable videos in the ID mapping.
+- `dist/vision_bundle.mjs` and `vision_wasm_internal.*` come from `@mediapipe/tasks-vision` 0.10.22-rc.20250304. The [Pose Landmarker Lite model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) is stored as `dist/pose.task`. See the [third-party license](dist/LICENSE.txt).
+- `server.cjs` serves local development. Tests use Node’s test runner and Playwright. Run `npm run format` for Prettier.
+
+### Optional archive import
+
+If you received a full distribution archive and already have a separate Git checkout, extract the archive to `~/Downloads/lift-lab`. From the target checkout root, run the following commands. The importer expects the archive to include all hidden configuration files listed in [import.cjs](scripts/import.cjs).
+
+```bash
+node ~/Downloads/lift-lab/scripts/import.cjs
+git status --short
+```
+
+The script copies missing files and leaves existing files intact. Exit code 2 means you need to compare and merge the listed files, especially README.md and .gitignore. It skips dependency installation, commits and pushes. Skip this step when working directly in the extracted folder.

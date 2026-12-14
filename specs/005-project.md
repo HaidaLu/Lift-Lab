@@ -1,11 +1,17 @@
-# LL-005 · 可维护的双语复盘
-## 用户故事
-作为私人训练者，我希望在不上传训练视频的前提下切换语言、调整点评、查看示范，并能追踪算法变化。
-## 验收条件
-- A1 在中文与英文之间切换，不丢失所选动作、当前视频或时间。下次打开沿用选择。屏幕和导出使用相同语言。
-- A2 未手动标记时，抓举起身期间若肩髋上升而腕未跟上，列出起身、异常、腕回落的采样点。明确估算局限。修改措辞不改变判定。
-- A3 站稳后放杠、低可见度与手动成功不得触发同一个起身失败警报。单帧髋高不能证明失败。
-- A4 每个动作可打开对应示范、跳转 YouTube 或进入本地分析。打开示范前不加载第三方播放器，关闭后卸载。
-- A5 本机历史仅保留分析和姿态，最多 50 次。仓库不包含私人视频、上传记录或密钥。
-## 排除
-不增加外部 AI、用户账号、精确杠轨迹、跨设备同步。第三方播放受网络和视频授权限制。
+# LL-005 · English-first lift reviews
+
+## User story
+
+As a lifter, I want to review my videos locally, switch languages, customize feedback, watch demonstrations and track changes to the analysis rules.
+
+## Acceptance criteria
+
+- A1. Start in English unless the user has selected Simplified Chinese. Remember the selection across visits. Switching languages preserves the movement, video and playback position. The interface and exported captions use the same language.
+- A2. For an unmarked snatch, if the shoulders and hips rise but the wrists lag, show sample times for the start of the rise, the first discrepancy and the wrist drop. Explain the limits of the estimate. Editing the wording must preserve the verdict.
+- A3. A release after a stable finish, poor visibility or a manual success override must not trigger the same recovery warning. Hip height in one frame cannot establish a miss.
+- A4. Each movement opens its own demo with options to watch on YouTube or start local analysis. Load the external player only when the demo opens and unload it on close.
+- A5. Keep up to 50 analyses and pose snapshots locally. Keep private videos, upload records and credentials out of the repository.
+
+## Out of scope
+
+External AI services, accounts, precise bar tracking and cross-device sync. Demo playback depends on connectivity and video permissions.

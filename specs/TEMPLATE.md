@@ -1,12 +1,22 @@
-# LL-NNN · 变更名称
-## 用户故事
-谁在什么情况下需要做出什么判断？
-## 范围和非目标
-## 输入、输出、隐私和不确定性
-## 验收条件
-- A1 已知 … 当 … 应当 …
-- A2 反例 …
-## 任务与回归测试
-列出受影响的规则、文案、导出、语言与测试文件。
-## 发布和回退
-记录对旧历史数据的兼容策略与如何验证。
+# LL-NNN · Change title
+
+## User story
+
+Who needs to make which decision, and when?
+
+## Scope and exclusions
+
+## Inputs, outputs, privacy and uncertainty
+
+## Acceptance criteria
+
+- A1. Given … when … then …
+- A2. Describe a counterexample and the expected result.
+
+## Tasks and regression tests
+
+List affected rules, English copy, Chinese translations, exports and test files.
+
+## Release and rollback
+
+Explain how to verify compatibility with saved reviews and revert the change.

@@ -1,5 +1,5 @@
 const language = document.getElementById('language')
-language.value = localStorage.liftLanguage === 'en' ? 'en' : 'zh'
+language.value = localStorage.liftLanguage === 'zh' ? 'zh' : 'en'
 const customText = new Map()
 function registerReview(r) {
   if (r?.rise == null || r.drop == null) return
