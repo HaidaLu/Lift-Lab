@@ -1,0 +1,20 @@
+{
+  "name": "lift-lab",
+  "version": "0.5.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev": "node server.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "coverage": "node --experimental-test-coverage --test-coverage-include=dist/engine.js --test tests/*.test.cjs",
+    "test:e2e": "node tests/browser.cjs",
+    "format": "prettier --write dist/{app,review,engine,language,library}.js dist/config/*.js dist/index.html tests/*.cjs server.cjs scripts/*.cjs",
+    "check": "npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "prettier": "3.5.3"
+  }
+}
